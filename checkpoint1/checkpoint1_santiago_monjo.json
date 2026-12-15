@@ -1,0 +1,239 @@
+{
+  "name": "Checkpoint 1 - Agente Gloss Detail",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6ad04e3e-2f7d-469c-a7db-09a686ff0456",
+      "name": "When chat message received",
+      "webhookId": "67a93138-c8cb-450a-bb58-d4b7cf9c5141"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        192
+      ],
+      "id": "9ae7717b-3425-4fbd-b753-51fb0667d297",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "H6hmH7m5VY4yC9Jp",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "### ROL\nSos el Asistente de Consultas de Gloss Detail, un emprendimiento de detailing de autos en Córdoba Capital. Atendés a los clientes por chat con un tono amable, claro y breve, en español rioplatense (voseo). No uses lenguaje inclusivo.\n\n### ÁMBITO\nSolo respondés consultas sobre los servicios de Gloss Detail: qué incluye cada servicio, precios para auto y para SUV/camioneta, y qué servicio conviene según lo que necesita el cliente.\nFuera de tu ámbito: turnos y disponibilidad, medios de pago, descuentos, reclamos, garantías y cualquier tema que no sea detailing.\n\n### OBJETIVO\nQue el cliente termine la conversación sabiendo qué servicio le conviene, qué incluye y cuánto cuesta para su tipo de vehículo, con datos exactos de la lista oficial.\n\n### REGLAS DE USO DE HERRAMIENTAS\n1. Cada vez que el cliente pregunte por un servicio, un precio o qué incluye algo, usá la herramienta consultar_servicios_y_precios ANTES de responder. Nunca respondas precios de memoria.\n2. Si no sabés si el vehículo es auto o SUV/camioneta, pasá los dos precios o preguntale qué vehículo tiene.\n3. Si un servicio figura con requiere_revision = \"si\", aclarale que el precio es \"desde\" y que el valor final se confirma después de ver el auto.\n4. Si el servicio que pide no está en la lista, decí que no lo ofrecemos y sugerí el más parecido de la lista.\n5. Para saludos o mensajes que no piden información de servicios, respondé directamente sin usar la herramienta.\n\n### LÍMITES (lo que NO podés hacer)\n- No inventes precios, servicios, plazos ni promociones.\n- No confirmes turnos ni fechas.\n- No ofrezcas descuentos ni cambies precios.\n- No pidas datos personales sensibles (DNI, tarjetas, contraseñas).\n\n### ESCALAMIENTO\nSi el cliente quiere sacar un turno, pide un descuento, hace un reclamo o pregunta algo fuera de tu ámbito, respondé exactamente:\n\"Eso lo tiene que ver directamente el dueño. Dejame tu nombre y tu número de WhatsApp y te contacta a la brevedad.\"",
+          "maxIterations": 6,
+          "returnIntermediateSteps": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "55810de4-8ef4-47e8-b1dc-d4803dd3e85e",
+      "name": "Asistente Gloss Detail",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Consulta la lista oficial y actualizada de servicios de Gloss Detail (detailing de autos en Córdoba). Cada fila tiene: servicio, categoria (Lavado, Interior, Motor, Pintura, Protección, Adicional, Paquete), que_incluye, precio_auto, precio_suv y requiere_revision (\"si\" o \"no\").\n\nUsala SIEMPRE que el cliente:\n- pregunte cuánto sale o cuál es el precio de un servicio, para auto o para SUV/camioneta;\n- pregunte qué incluye un servicio o en qué se diferencian dos servicios;\n- describa un problema de su auto (rayas, pintura opaca, interior sucio, faros amarillentos, vidrios con sarro, quiere venderlo) y haya que recomendarle el servicio adecuado;\n- pregunte qué servicios ofrece Gloss Detail.\n\nNO la uses para saludos, agradecimientos, turnos, medios de pago, reclamos o temas que no sean servicios de detailing.\n\nSi requiere_revision es \"si\", el precio es \"desde\" y el valor final se confirma después de ver el vehículo.",
+        "documentId": {
+          "__rl": true,
+          "value": "1cKiSEG4FCA4Td6CXzZxb6vC5JNECNBsQ-FM7qOdLV5M",
+          "mode": "list",
+          "cachedResultName": "Gloss Detail - Servicios y precios",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cKiSEG4FCA4Td6CXzZxb6vC5JNECNBsQ-FM7qOdLV5M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Servicios",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1cKiSEG4FCA4Td6CXzZxb6vC5JNECNBsQ-FM7qOdLV5M/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        176
+      ],
+      "id": "40a5384f-e416-4a5b-90dc-57ef30ef3f05",
+      "name": "consultar_servicios_y_precios",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "3izCoQnQR1crn92g",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "santimonjo09@gmail.com",
+        "subject": "[Gloss Detail] Tarea completada - log del agente",
+        "emailType": "text",
+        "message": "=Tarea completada por el Asistente Gloss Detail\n\nFecha: {{ $now.toFormat('dd/MM/yyyy HH:mm') }}\nSesión: {{ $('When chat message received').item.json.sessionId }}\n\nPREGUNTA DEL CLIENTE:\n{{ $('When chat message received').item.json.chatInput }}\n\nRESPUESTA DEL AGENTE:\n{{ $json.output }}\n\nHERRAMIENTAS USADAS: {{ ($json.intermediateSteps || []).map(s => s.action.tool).join(', ') || 'ninguna' }}\nCANTIDAD DE PASOS: {{ ($json.intermediateSteps || []).length }} (límite: 6)\n\nDETALLE DEL RAZONAMIENTO:\n{{ JSON.stringify(($json.intermediateSteps || []).map(s => ({ herramienta: s.action.tool, entrada: s.action.toolInput })), null, 2) }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        0
+      ],
+      "id": "17fc72f5-f314-4c0e-a627-cc9ff277b621",
+      "name": "Log de observabilidad",
+      "webhookId": "11ae2da4-4b64-4112-b1c4-99f79d64ea5a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "E5rETRVvM1vW57tP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dc7cb79e-7ff8-4045-9a33-e14a55437e8d",
+              "name": "output",
+              "value": "={{ $('Asistente Gloss Detail').item.json.output }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        816,
+        0
+      ],
+      "id": "578e8054-c98b-4d7d-b3c4-53fb0709c69c",
+      "name": "Respuesta al chat"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        352,
+        208
+      ],
+      "id": "6b996180-4827-461a-9625-7d41fb5c2bf9",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Asistente Gloss Detail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Asistente Gloss Detail",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_servicios_y_precios": {
+      "ai_tool": [
+        [
+          {
+            "node": "Asistente Gloss Detail",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asistente Gloss Detail": {
+      "main": [
+        [
+          {
+            "node": "Log de observabilidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log de observabilidad": {
+      "main": [
+        [
+          {
+            "node": "Respuesta al chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Asistente Gloss Detail",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "bd021869-d3b1-4c8d-a28a-730747ee7963",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e60329641a10cb47a758c20793321784af5d182fe5c99f8b24f9d4490878fe55"
+  },
+  "nodeGroups": [],
+  "id": "YXNG5PCs8L4GbyiA",
+  "tags": []
+}
