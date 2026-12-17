@@ -107,5 +107,13 @@ Hice tres mensajes seguidos en la misma sesión y revisé el panel de ejecución
 2. **Error 503 de Gemini por alta demanda** → pasé a `gemini-3.5-flash-lite` y activé *Retry On Fail* en el agente (3 intentos cada 5 segundos).
 3. **Hora incorrecta en el log** → configuré la zona horaria del workflow.
 
+## Cómo importar el flujo
+1. En n8n: **Import from File** → `checkpoint1_santiago_monjo.json`.
+2. Vinculá tus credenciales en cada nodo:
+   - **Google Gemini (PaLM) API:** API key gratuita de [Google AI Studio](https://aistudio.google.com) → *Get API key*.
+   - **Google Sheets OAuth2** (herramienta `consultar_servicios_y_precios`) y **Gmail OAuth2** (log): *Sign in with Google*. Si la app de Google Cloud está en modo prueba, el token vence cada 7 días: *Disconnect* → *Sign in with Google*.
+3. En la herramienta de Sheets, elegí tu propio documento con una pestaña `Servicios` (columnas: servicio, categoria, que_incluye, precio_auto, precio_suv, requiere_revision).
+4. En el nodo Gmail, cambiá el destinatario del log.
+
 ## Seguridad
-El .json no incluye claves ni tokens: solo referencia las credenciales guardadas en n8n por su nombre. Para importarlo hay que vincular credenciales propias de Gemini, Google Sheets y Gmail.
+El .json no incluye claves ni tokens: solo referencia las credenciales guardadas en n8n por su nombre.

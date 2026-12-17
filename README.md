@@ -7,14 +7,14 @@ Asistente con IA para **Gloss Detail**, un emprendimiento de detailing de autos 
 ## Stack
 - **n8n** (self-hosted en Docker)
 - **Google Gemini** como modelo de lenguaje
-- **Google Sheets** (lista oficial de servicios y precios) y **Gmail** (log de supervisión)
+- **Google Sheets** (lista oficial de servicios y precios, registro de consultas) y **Gmail** (avisos al dueño y log de supervisión)
 
 ## Checkpoints
 
 | # | Módulo | Estado | Carpeta |
 |---|---|---|---|
-| 1 | Agente autónomo básico funcional | ✅ | [`checkpoint1/`](checkpoint1/) |
-| 2 | Orquestación multi-agente con sub-workflows | ⏳ | – |
+| 1 | Agente autónomo básico funcional | ✅ Aprobado (95%) | [`checkpoint1/`](checkpoint1/) |
+| 2 | Orquestación multi-agente con sub-workflows | ✅ Entregado | [`checkpoint2/`](checkpoint2/) |
 | 3 | Memoria persistente y resumen automático | ⏳ | – |
 | 4 | Integraciones avanzadas | ⏳ | – |
 | 5 | Cerebro documental (RAG) | ⏳ | – |
