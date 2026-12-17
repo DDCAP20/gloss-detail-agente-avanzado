@@ -4,6 +4,8 @@ Partí del agente del Checkpoint 1 y lo convertí en una arquitectura **Manager-
 
 **Entregable:** [`preentrega_modulo2_monjo_santiago.pdf`](preentrega_modulo2_monjo_santiago.pdf)
 
+**Flujos exportados:** [`manager_modulo2_monjo_santiago.json`](manager_modulo2_monjo_santiago.json) · [`worker1_modulo2_monjo_santiago.json`](worker1_modulo2_monjo_santiago.json) · [`worker2_modulo2_monjo_santiago.json`](worker2_modulo2_monjo_santiago.json)
+
 ![Manager](capturas/m-lienzo.png)
 
 ## Arquitectura

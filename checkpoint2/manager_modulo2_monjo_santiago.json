@@ -1,0 +1,486 @@
+{
+  "name": "Manager - Gloss Detail",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0def4fbc-1bf8-43f6-8cde-4fc8ecf45352",
+      "name": "When chat message received",
+      "webhookId": "cff6e208-82a8-435f-af81-fbfd8de06e44"
+    },
+    {
+      "parameters": {
+        "sendTo": "santimonjo09@gmail.com",
+        "subject": "=[Gloss Detail] Manager → {{ $json.worker }} ({{ $json.status }})",
+        "emailType": "text",
+        "message": "=Fecha: {{ $now.toFormat('dd/MM/yyyy HH:mm') }}\nSesión: {{ $('When chat message received').item.json.sessionId }}\n\nPREGUNTA DEL CLIENTE:\n{{ $('When chat message received').item.json.chatInput }}\n\nWORKER INVOCADO: {{ $json.worker }}\nPARÁMETROS ENVIADOS: {{ $json.parametros_enviados }}\nESTADO DEVUELTO: {{ $json.status }}\nRESPUESTA DEVUELTA:\n{{ $json.respuesta }}\n\nERROR: {{ $json.detalle_error || 'ninguno' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        -48
+      ],
+      "id": "99206c8b-e053-400d-ba43-7a380f32ec4f",
+      "name": "Log de observabilidad",
+      "webhookId": "89df73a5-618c-4328-b510-2f167b97f308",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "E5rETRVvM1vW57tP",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dc7cb79e-7ff8-4045-9a33-e14a55437e8d",
+              "name": "output",
+              "value": "={{ $('Unificar respuesta').item.json.respuesta }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1728,
+        -48
+      ],
+      "id": "388fb7e4-ed16-4470-a812-df419586477a",
+      "name": "Respuesta al chat"
+    },
+    {
+      "parameters": {
+        "inputText": "={{ $json.chatInput }}",
+        "categories": {
+          "categories": [
+            {
+              "category": "CONSULTA_SERVICIOS",
+              "description": "El cliente pregunta por servicios de detailing, precios, qué incluye un servicio, cuál le conviene para un problema de su auto, o saluda/agradece."
+            },
+            {
+              "category": "DERIVAR_AL_DUENO",
+              "description": "El cliente quiere sacar un turno, pide disponibilidad, un descuento, hace un reclamo, quiere hablar con el dueño, o pasa su nombre y/o número de teléfono."
+            }
+          ]
+        },
+        "options": {
+          "fallback": "other"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.textClassifier",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4d0ca149-d15c-4357-ab1c-f9def1438b37",
+      "name": "Clasificar intención"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        224
+      ],
+      "id": "2001b1e5-3249-466d-9a95-23d06f002bcf",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "H6hmH7m5VY4yC9Jp",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7fb63557-e5c2-45b3-805a-6a8fe6de4df4",
+              "name": "session_id",
+              "value": "={{ $('When chat message received').item.json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "7a07d3bd-d70a-409a-85ef-03865b29daae",
+              "name": "consulta",
+              "value": "={{ $('When chat message received').item.json.chatInput }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        624,
+        -160
+      ],
+      "id": "44693b59-3ef5-4059-98dc-27743e33fbb1",
+      "name": "Contrato Cotizador"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "CPcTZailvJDOl4u8",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/CPcTZailvJDOl4u8",
+          "cachedResultName": "Worker 1 - Cotizador"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "session_id": "={{ $json.session_id }}",
+            "consulta": "={{ $json.consulta }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "consulta",
+              "displayName": "consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        848,
+        -160
+      ],
+      "id": "3c82125f-32b2-4d15-9b4f-4defcfc6bea2",
+      "name": "Llamar Worker 1 - Cotizador",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d83d5f97-23c2-49ef-9367-44bcbdb2525d",
+              "name": "session_id",
+              "value": "={{ $('When chat message received').item.json.sessionId }}",
+              "type": "string"
+            },
+            {
+              "id": "b3ea1c63-c322-4b4d-8b12-b9acbc9a61af",
+              "name": "mensaje",
+              "value": "={{ $('When chat message received').item.json.chatInput }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        624,
+        16
+      ],
+      "id": "a9eb324d-24dc-41d6-8c23-70a86928db7f",
+      "name": "Contrato Derivar"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "og8w53WgmUv43RDa",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/og8w53WgmUv43RDa",
+          "cachedResultName": "Worker 2 - Derivar al dueño"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "session_id": "={{ $json.session_id }}",
+            "mensaje": "={{ $json.mensaje }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "mensaje",
+              "displayName": "mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        864,
+        16
+      ],
+      "id": "4100103e-aea1-45c9-81d1-2b4a5b7c73e1",
+      "name": "Llamar Worker 2 - Derivar",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"status\": \"escalado\",\n  \"worker\": \"ninguno\",\n  \"data\": {\n    \"respuesta\": \"Eso lo tiene que ver directamente el dueño. Dejame tu nombre y tu número de WhatsApp y te contacta a la brevedad.\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        768,
+        208
+      ],
+      "id": "d7775306-71fe-416a-a13d-c529096ed90c",
+      "name": "Respuesta de escape"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "84715285-a8a7-443d-a6f7-1ecfa7eb8e98",
+              "name": "worker",
+              "value": "={{ $json.worker || 'desconocido' }}",
+              "type": "string"
+            },
+            {
+              "id": "ca560b36-9804-46c1-b665-36c655af6363",
+              "name": "status",
+              "value": "={{ $json.status || 'error' }}",
+              "type": "string"
+            },
+            {
+              "id": "1c76458e-051e-42a7-bf80-7b17018a35f5",
+              "name": "respuesta",
+              "value": "={{ $json.data?.respuesta || 'Perdón, tuve un problema técnico para responderte. Escribile directamente al dueño por WhatsApp y te atiende enseguida.' }}",
+              "type": "string"
+            },
+            {
+              "id": "cae02373-53fc-42ed-90e2-7e36b5018635",
+              "name": "parametros_enviados",
+              "value": "={{ $('Contrato Cotizador').isExecuted ? JSON.stringify($('Contrato Cotizador').item.json) : ($('Contrato Derivar').isExecuted ? JSON.stringify($('Contrato Derivar').item.json) : 'ninguno (respuesta de escape)') }}",
+              "type": "string"
+            },
+            {
+              "id": "0525f859-2208-4fe4-8a51-f1ab8d535b9e",
+              "name": "detalle_error",
+              "value": "={{ $json.message || $json.error?.message || $json.error || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1232,
+        -48
+      ],
+      "id": "bd7bacc3-18d0-4460-a49e-af5e17fa5a84",
+      "name": "Unificar respuesta"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Clasificar intención",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log de observabilidad": {
+      "main": [
+        [
+          {
+            "node": "Respuesta al chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Clasificar intención",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificar intención": {
+      "main": [
+        [
+          {
+            "node": "Contrato Cotizador",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contrato Derivar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respuesta de escape",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contrato Cotizador": {
+      "main": [
+        [
+          {
+            "node": "Llamar Worker 1 - Cotizador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contrato Derivar": {
+      "main": [
+        [
+          {
+            "node": "Llamar Worker 2 - Derivar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Llamar Worker 1 - Cotizador": {
+      "main": [
+        [
+          {
+            "node": "Unificar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Llamar Worker 2 - Derivar": {
+      "main": [
+        [
+          {
+            "node": "Unificar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respuesta de escape": {
+      "main": [
+        [
+          {
+            "node": "Unificar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unificar respuesta": {
+      "main": [
+        [
+          {
+            "node": "Log de observabilidad",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "timeSavedMode": "fixed",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "b9daa6fa-6dc8-4507-9cf9-2f68f33e1d27",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e60329641a10cb47a758c20793321784af5d182fe5c99f8b24f9d4490878fe55"
+  },
+  "nodeGroups": [],
+  "id": "x5Cjop9LwtpRQe4P",
+  "tags": []
+}
